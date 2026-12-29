@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Midnight Hatsumōde · 初詣</title>
-<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Klee+One:wght@600&family=Yomogi&family=Kaisei+Decol:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Shojumaru&family=Klee+One:wght@600&family=Yomogi&family=Kaisei+Decol:wght@700&family=Shojumaru&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{height:100dvh;overflow:hidden;font:600 17px/1.6 'Klee One',cursive;color:#fbf1dc;background:linear-gradient(#0b1030,#2b2a5a 70%,#5a4470);touch-action:none;user-select:none;--washi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .25' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .5 -.1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -18,7 +18,7 @@ svg{max-width:100%;max-height:100%;overflow:visible}
 #g{touch-action:none;width:100%}
 #log,#b{will-change:transform}
 .door{transition:transform 1.4s cubic-bezier(.6,0,.3,1)}
-.seal{display:inline-block;background:#b9273a;color:#fff;border-radius:6px;padding:2px 8px;rotate:-6deg;font-family:'Yuji Syuku'}
+.seal{display:inline-block;background:#1d5c52;color:#ffe3a0;border-radius:6px;padding:2px 8px;rotate:-6deg;font-family:'Yuji Syuku'}
 .letter{width:100%;font:19px/34px 'Yomogi',cursive;color:#2b2140;border:2px solid #b9273a;outline:6px solid #f6ead0;outline-offset:0;margin:6px}
 .letter h1{font:700 30px/1.4 'Kaisei Decol',serif;color:#a51f33;text-shadow:none}
 .letter #s{background:repeating-linear-gradient(#0000 0 33px,#b9273a33 33px 34px)}
@@ -26,6 +26,16 @@ svg{max-width:100%;max-height:100%;overflow:visible}
 .shoji{position:fixed;top:0;bottom:0;width:51%;z-index:5;border:8px solid #5a3422;background:repeating-linear-gradient(90deg,#0000 0 60px,#5a3422 60px 65px),repeating-linear-gradient(#0000 0 90px,#5a3422 90px 95px),var(--washi),#f6ead0}
 #kanji{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;font:64px/1.5 'Yuji Syuku',serif;color:#a51f33;pointer-events:none}
 #kanji small{font:700 20px 'Kaisei Decol',serif;background:#f6ead0;padding:4px 14px;border-radius:6px}
+#msg{position:relative;z-index:3;max-width:420px;background:#141a3dee;color:#fff;padding:10px 16px;border-radius:12px;border:2px solid #ffe3a0}
+#msg:empty{display:none}
+.letter #again{margin-top:14px}
+h1{font-size:20px}
+.paper h1{text-shadow:none}
+button,.letter button{font-size:15px}
+#kanji{font-size:44px}
+#stage{min-height:0}
+#stage svg{height:100%}
+#title{font:clamp(17px,5vw,24px)/1.5 'Shojumaru','Yuji Syuku',serif}
 </style></head><body>
 <div id="dawn"></div><div id="sun"></div><div class="hill"></div><canvas id="fx"></canvas>
 <main><h1 id="title"></h1><div id="stage"></div><p id="msg"></p></main>
@@ -35,18 +45,19 @@ svg{max-width:100%;max-height:100%;overflow:visible}
   "pageTitle": "Midnight Hatsumōde · 初詣",
   "name": "Maha",
   "sender": "@Gaanggers",
-  "heading": "Akemashite Omedetō, {name}",
+  "heading": "Happy New Year, {name}",
   "torii": {
-    "hint": "Swipe the doors to enter the shrine. ⛩️"
+    "hint": "Tap or swipe the doors to enter the shrine. ⛩️"
   },
   "bell": {
-    "hint": "除夜の鐘 · Pull the log left and let go. (0/3)",
+    "hint": "除夜の鐘 · Drag the log to the left, then let go to ring the bell. (0/3)",
     "burdens": [
       "2026 fatigue",
       "overthinking",
       "old drama"
     ],
-    "released": "Released: {burden}. ({count}/3)"
+    "released": "Released: {burden}. ({count}/3)",
+    "again": "Pull and let go again!"
   },
   "transition": {
     "kanji": "運試し",
@@ -54,7 +65,10 @@ svg{max-width:100%;max-height:100%;overflow:visible}
   },
   "omikuji": {
     "box": "おみくじ",
-    "hint": "おみくじ · Shake the box: drag side to side or shake your phone.",
+    "boxHint": "Shake me!",
+    "boxNote": "shake me!",
+    "cardNote": "Tap the button below to continue.",
+    "hint": "おみくじ · Draw your fortune: drag the box side to side (or shake your phone) until a stick comes out.",
     "keep": "Keep your fortune",
     "tie": "Tie it up, leave the bad luck",
     "fortunes": [
@@ -82,16 +96,19 @@ svg{max-width:100%;max-height:100%;overflow:visible}
         "wish": "May the heavy days pass quickly.",
         "bad": true
       }
-    ]
+    ],
+    "drawing": "Your stick is coming out…",
+    "keepHint": "Read your fortune, then tap the button to keep it.",
+    "tieHint": "Bad luck? Tap the button to tie it up and leave it behind."
   },
   "daruma": {
     "symbol": "福",
-    "hint": "Make a wish and paint one eye. Paint the other when it comes true, or now if you like.",
+    "hint": "Make a wish, tap inside ONE white eye to paint it, then press Done. Paint the other when your wish comes true.",
     "button": "Done",
-    "empty": "Paint at least one eye first."
+    "empty": "Tap inside one white eye first."
   },
   "sunrise": {
-    "hint": "初日の出 · The first sunrise of 2027."
+    "hint": "初日の出 · Just watch: the first sunrise of 2027."
   },
   "letter": {
     "title": "謹賀新年 🐑",
@@ -104,7 +121,7 @@ svg{max-width:100%;max-height:100%;overflow:visible}
       "今年もよろしくね。"
     ],
     "from": "from",
-    "fireworks": "花火 · Tap anywhere to launch fireworks.",
+    "fireworks": "花火 · Scroll to read. Tap anywhere to launch fireworks.",
     "replay": "もう一度 · Play again"
   }
 }
@@ -185,7 +202,7 @@ function bell(){
     const t = burden[n-1];
     $('ash').textContent = t;
     $('ash').animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-120px)'}],{duration:1400,fill:'forwards',easing:'ease-out'});
-    say(fill(T_.bell.released, {burden:t, count:n}));
+    say(fill(T_.bell.released, {burden:t, count:n}) + (n < 3 ? ' ' + T_.bell.again : ''));
     if(n === 3) setTimeout(shoji, 1200);
   }
   (function frame(now){
@@ -216,15 +233,15 @@ async function shoji(){
 
 // 3. omikuji
 function omikuji(){
-  scene(`<svg id="g" viewBox="0 0 200 300"><rect id="stick" x="92" y="70" width="16" height="90" fill="#e8cf9a" stroke="#7a5630"/><path d="M50 90l20-16h60l20 16v180H50z" fill="#8a4a2c" stroke="#4a2414" stroke-width="5"/><path d="M62 100v160M138 100v160" stroke="#4a241466" stroke-width="6"/><text x="100" y="195" text-anchor="middle" font-size="34" fill="#f6ead0" font-family="Yuji Syuku">${T_.omikuji.box}</text></svg>`, T_.omikuji.hint);
+  scene(`<svg id="g" viewBox="0 0 200 300"><rect id="stick" x="92" y="70" width="16" height="90" fill="#e8cf9a" stroke="#7a5630"/><path d="M50 90l20-16h60l20 16v180H50z" fill="#8a4a2c" stroke="#4a2414" stroke-width="5"/><path d="M62 100v160M138 100v160" stroke="#4a241466" stroke-width="6"/><text x="100" y="195" text-anchor="middle" font-size="22" fill="#f6ead0" font-family="Yuji Syuku">${T_.omikuji.box}</text><text x="100" y="225" text-anchor="middle" font-size="12" fill="#f6ead0">${T_.omikuji.boxHint}</text></svg>`, T_.omikuji.hint);
   let power = 0, last = 0, done = false; const g = $('g');
   async function shake(a){
     if(done) return; power += a; if(a > 15) clack(0,.1);
     if(power < 900) return; done = true; window.ondevicemotion = null; g.style.rotate = '';
-    $('stick').animate([{transform:'none'},{transform:'translateY(-55px)'}],{duration:700,fill:'forwards',easing:'ease-out'}); woodSlide();
+    $('stick').animate([{transform:'none'},{transform:'translateY(-55px)'}],{duration:700,fill:'forwards',easing:'ease-out'}); woodSlide(); say(T_.omikuji.drawing);
     await wait(1400); koto();
     const f = T_.omikuji.fortunes, {title:r, text:isi, wish:doa, bad} = f[Math.random()*f.length|0];
-    scene(`<div class="paper"><h1>${r}</h1><p>${isi}</p><p><em>${doa}</em></p><br><button id="ok">${bad?T_.omikuji.tie:T_.omikuji.keep}</button></div>`, "");
+    scene(`<div class="paper"><h1>${r}</h1><p>${isi}</p><p><em>${doa}</em></p><p style="font-size:13px;margin:12px 0 10px">${T_.omikuji.cardNote}</p><button id="ok">${bad?T_.omikuji.tie:T_.omikuji.keep}</button></div>`, bad ? T_.omikuji.tieHint : T_.omikuji.keepHint);
     $('ok').onclick = async () => { $('ok').onclick = null; if(bad){ await stage.firstChild.animate({transform:'scale(.15,.5) rotate(90deg)',opacity:.3},{duration:900,fill:'forwards'}).finished; } daruma(); };
   }
   drag(g, dx => { shake(Math.abs(dx-last)); last = dx; g.style.rotate = Math.max(-25,Math.min(25,dx/4))+'deg'; }, () => { last = 0; g.style.rotate = ''; });
@@ -251,7 +268,7 @@ function daruma(){
 async function sunrise(){
   scene('', T_.sunrise.hint);
   $('dawn').style.opacity = 1; $('sun').style.top = '24%'; gong();
-  await wait(5200); party = true; koto(); say("");
+  await wait(5200); party = true; koto();
   scene(`<div class="paper letter" style="max-height:100%;overflow:auto;touch-action:pan-y"><h1>${T_.letter.title}</h1><p style="white-space:pre-line" id="s"></p><p>${T_.letter.from} <span class="seal"></span></p><button id="again">${T_.letter.replay}</button></div>`, T_.letter.fireworks);
   c.style.zIndex = 2;
   $('again').onclick = () => { party = false; sparks = []; c.style.zIndex = ''; $('dawn').style.opacity = 0; $('sun').style.top = '100%'; torii(); };
